@@ -85,7 +85,7 @@ public class TelemetryIngestionTests(FleetFixture fx)
         live.Lat.Should().BeApproximately(43.71, 1e-6);
 
         var trail = await dispatcher.GetAsync<List<TrailPoint>>($"/api/vehicles/{live.Id}/trail?minutes=1");
-        trail.Where(p => p.RecordedAt >= t0.AddMilliseconds(-1)).Select(p => p.Lat)
+        trail.Where(p => p.RecordedAt >= t0.AddMilliseconds(-1) && p.RecordedAt <= t0.AddSeconds(4).AddMilliseconds(1)).Select(p => p.Lat)   // only this test's pings
             .Should().Equal(new[] { 43.70, 43.705, 43.71 }, (a, b) => Math.Abs(a - b) < 1e-6, "the trail is ordered by time");
     }
 

@@ -33,13 +33,17 @@ public static class TestApi
         return await response.ReadAsync<T>();
     }
 
-    /// <summary>Waits until the processor has applied a ping, judged by the vehicle's live timestamp.</summary>
-    public static Task WaitForLiveAsync(this HttpClient dispatcher, string code, DateTimeOffset atLeast) =>
+    /// <summary>
+    /// Waits until the processor has applied the ping with exactly this timestamp. An "at least" check is not
+    /// enough: the six seeded trucks are shared by all tests, so an earlier test may already have left a truck
+    /// with a newer timestamp, and the wait would return before this test's pings were processed.
+    /// </summary>
+    public static Task WaitForLiveAsync(this HttpClient dispatcher, string code, DateTimeOffset at) =>
         EventuallyAsync(async () =>
         {
             var live = await dispatcher.GetAsync<List<VehicleLive>>("/api/vehicles/live");
-            return live.Any(v => v.Code == code && v.At >= atLeast.AddMilliseconds(-1));
-        }, because: $"{code} should appear in live state");
+            return live.Any(v => v.Code == code && Math.Abs((v.At - at).TotalMilliseconds) < 1);
+        }, because: $"{code}'s ping at {at:O} should be applied to live state");
 
     public static async Task<List<AlertDto>> AlertsAsync(this HttpClient dispatcher, string code) =>
         (await dispatcher.GetAsync<List<AlertDto>>("/api/alerts?take=200")).Where(a => a.VehicleCode == code).ToList();
