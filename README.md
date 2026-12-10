@@ -1,5 +1,5 @@
 # FleetPulse: Real-Time Fleet & Delivery Tracking
-
+![CI](https://github.com/ForamPurohit/fleetpulse/actions/workflows/ci.yml/badge.svg)
 FleetPulse is a dispatch console for logistics companies. Dispatchers watch every vehicle move on a live map, get alerts when trucks enter restricted zones, speed, or fall behind schedule, and assign deliveries to the nearest available vehicle. Customers get a public tracking page with a live ETA.
 
 It is a portfolio project built to demonstrate real-time systems, geospatial data, and high-frequency ingestion on .NET 8, Angular, PostgreSQL/PostGIS, and Redis.
