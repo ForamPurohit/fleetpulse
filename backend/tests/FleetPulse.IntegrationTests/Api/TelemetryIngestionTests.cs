@@ -72,7 +72,9 @@ public class TelemetryIngestionTests(FleetFixture fx)
     [Fact]
     public async Task Batch_with_several_pings_keeps_all_history_and_shows_the_latest()
     {
-        var t0 = DateTimeOffset.UtcNow.AddSeconds(-6);
+        // Ten minutes back: a time slot no other test uses, since the others ping TRK-106 at "now".
+        // (Late-arriving history like this is realistic: devices upload backlogs after losing signal.)
+        var t0 = DateTimeOffset.UtcNow.AddMinutes(-10);
         await fx.Api.Device().SendAsync(
             Ping("TRK-106", (43.71, -79.50), when: t0.AddSeconds(4)),   // newest, sent first on purpose
             Ping("TRK-106", (43.70, -79.50), when: t0),
@@ -84,7 +86,7 @@ public class TelemetryIngestionTests(FleetFixture fx)
         var live = (await dispatcher.GetAsync<List<VehicleLive>>("/api/vehicles/live")).Single(v => v.Code == "TRK-106");
         live.Lat.Should().BeApproximately(43.71, 1e-6);
 
-        var trail = await dispatcher.GetAsync<List<TrailPoint>>($"/api/vehicles/{live.Id}/trail?minutes=1");
+        var trail = await dispatcher.GetAsync<List<TrailPoint>>($"/api/vehicles/{live.Id}/trail?minutes=15");
         trail.Where(p => p.RecordedAt >= t0.AddMilliseconds(-1) && p.RecordedAt <= t0.AddSeconds(4).AddMilliseconds(1)).Select(p => p.Lat)   // only this test's pings
             .Should().Equal(new[] { 43.70, 43.705, 43.71 }, (a, b) => Math.Abs(a - b) < 1e-6, "the trail is ordered by time");
     }
