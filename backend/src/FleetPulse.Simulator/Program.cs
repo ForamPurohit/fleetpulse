@@ -97,7 +97,7 @@ sealed class SimVehicle(string code, double cruiseKph, (double Lat, double Lng)[
                 if (_segment >= _route.Length - 1)
                 {
                     // Pause briefly at the end, then head back the other way.
-                    _route = _route.Reverse().ToArray();
+                    _route = Enumerable.Reverse(_route).ToArray();
                     _segment = 0;
                     CurrentKph = 0;
                     break;
