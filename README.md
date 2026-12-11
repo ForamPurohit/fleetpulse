@@ -4,6 +4,15 @@ FleetPulse is a dispatch console for logistics companies. Dispatchers watch ever
 
 It is a portfolio project built to demonstrate real-time systems, geospatial data, and high-frequency ingestion on .NET 8, Angular, PostgreSQL/PostGIS, and Redis.
 
+![CI](https://github.com/ForamPurohit/fleetpulse/actions/workflows/ci.yml/badge.svg)
+
+![Live map](docs/live-map.png)
+
+| Trip replay | Driver scorecards |
+|---|---|
+| ![Trip replay](docs/trip-replay.png) | ![Driver scores](docs/driver-scores.png) |
+| ![Zone editor](docs/zone-editor.png) | ![Alerts](docs/alerts.png) |
+
 ## Architecture
 
 ```mermaid
